@@ -1,3 +1,2 @@
-import('./render').then(exports => {
-    exports.render()
-})
+import shared from 'shared';
+console.log("Shared is:", shared)

@@ -1,6 +1,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
-import HtmlWebpackPlugin from "html-webpack-plugin";
+import { container } from "@rspack/core"
+
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isRunningWebpack = !!process.env.WEBPACK;
@@ -18,7 +19,36 @@ const config = {
   entry: {
     main: "./src/index",
   },
-  plugins: [new HtmlWebpackPlugin()],
+  plugins: [
+    new container.ModuleFederationPluginV1({
+			name: "Demo",
+			filename: "container-a.js",
+			shared: {
+				shared: {
+					version: false,
+					requiredVersion: false,
+					singleton: true,
+					strictVersion: false,
+					version: "0.1.2"
+				}
+			}
+		}),
+		function (compiler) {
+			compiler.hooks.thisCompilation.tap(
+				"ChangeDataRequest",
+				(compilation, { normalModuleFactory }) => {
+					normalModuleFactory.hooks.beforeResolve.tap(
+						"ChangeDataRequest",
+						data => {
+							if (data.request === "shared") {
+                data.request = "./my-shared";
+							}
+						}
+					);
+				}
+			);
+		}
+  ],
   output: {
     clean: true,
     path: isRunningWebpack
